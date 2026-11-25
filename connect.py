@@ -5,7 +5,7 @@ import os
 import sys
 import requests
 import apsw
-from crypto_db import get_or_create_key
+from crypto_db import open_encrypted_db
 
 # Нахождение БД и иконок
 def get_resource_path(relative_path):
@@ -43,9 +43,7 @@ def connect(icon_png, icon_ico, db_path):
 
         if code and len(code) >= 2:
             try:
-                key = get_or_create_key()
-                conn = apsw.Connection(db_path)
-                conn.pragma("key", key)
+                conn = open_encrypted_db(db_path)
                 cursor = conn.cursor()
                 cursor.execute("SELECT max_players FROM rooms WHERE code = ?", (code,))
                 data = cursor.fetchone()

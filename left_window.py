@@ -1,15 +1,12 @@
 import tkinter as tk
-import apsw
-from crypto_db import get_or_create_key
+from crypto_db import open_encrypted_db
 import os
 import sys
 
 # Основная функция
 def left(code, icon_png, icon_ico, db_path):
     # По коду вытаскиваем инфу для окна
-    key = get_or_create_key()
-    conn = apsw.Connection(db_path)
-    conn.pragma("key", key)
+    conn = open_encrypted_db(db_path)
     cur = conn.cursor()
     cur.execute('SELECT kard, flats, apoc, years, mesto, ploshad FROM rooms WHERE code = ?', (code,))
     data = cur.fetchall()

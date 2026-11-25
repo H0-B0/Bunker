@@ -1,5 +1,4 @@
-import apsw
-from crypto_db import get_or_create_key
+from crypto_db import open_encrypted_db
 import tkinter as tk
 import os
 import sys
@@ -8,9 +7,7 @@ import sys
 def right2(code, icon_png, icon_ico, db_path):
 
     # Нахождение кода комнаты из переданного файла БД
-    key = get_or_create_key()
-    conn = apsw.Connection(db_path)
-    conn.pragma("key", key)
+    conn = open_encrypted_db(db_path)
     cur = conn.cursor()
     cur.execute("SELECT ugroza FROM rooms WHERE code = ?", (code,))
     data = cur.fetchall()[0][0].split(";")

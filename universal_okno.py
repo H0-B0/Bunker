@@ -1,6 +1,6 @@
 import tkinter as tk
 import apsw
-from crypto_db import get_or_create_key
+from crypto_db import open_encrypted_db
 from left_window import left
 from right_window1 import right2
 from right_window2 import right1
@@ -70,9 +70,7 @@ def game_okno(
     print(f"okno4: server_ip = {server_ip}")
     try:
         # Если код комнаты пустой(То есть она создается), то берем рандомную по количеству игроков и извлекаем из нее данные
-        key = get_or_create_key()
-        conn = apsw.Connection(db_path)
-        conn.pragma("key", key)
+        conn = open_encrypted_db(db_path)
         cur = conn.cursor()
 
         if code == "":
