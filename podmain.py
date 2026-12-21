@@ -83,7 +83,7 @@ def podmaini(icon_png, icon_ico, db_path):
     label1 = tk.Label(okno, text="Создать комнату", **ZAGOLOVOK_STYLE)
     label1.pack(pady=(20, 10))
 
-    soz = tk.Button(okno, text="     🛠️", command=made, **BUTTON_STYLE)
+    soz = tk.Button(okno, text="🔨", command=made, **BUTTON_STYLE)
     soz.pack(pady=10)
 
     # Разделитель
