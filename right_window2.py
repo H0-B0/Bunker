@@ -27,7 +27,8 @@ def right1(code, icon_png, icon_ico, db_path):
     # Создание дочернего окна поверх других
     okno = tk.Toplevel()
     okno.configure(background=BG_COLOR)
-    okno.geometry('450x700')
+    okno.geometry('450x300')
+    okno.title("Информация о раундах")
 
     # Взависимости от системы ставится иконка
     if sys.platform.startswith('win'):

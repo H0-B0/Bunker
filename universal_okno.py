@@ -95,8 +95,6 @@ def game_okno(
 
         room_info = cur.fetchall()
 
-        print(room_info)
-
         id_room = room_info[0]
 
         code = room_info[0][1]
@@ -508,11 +506,12 @@ def game_okno(
                 requests.post(
                     f"http://{server_ip}/rooms/{code}/players/del",
                     json={"player": player},
-                    timeout=0,
+                    timeout=2,
                 )
             except Exception:
+                print('Не получилось совершить выход из списка игроков')
+            finally:
                 window.destroy()
-            window.destroy()
 
         last = 0
 

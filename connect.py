@@ -16,6 +16,39 @@ def get_resource_path(relative_path):
     return os.path.join(base_path, relative_path)
 
 
+def enable_global_paste(root):
+    """Гарантирует Ctrl+V во всех Entry на Windows и Linux."""
+
+    def _paste(event=None):
+        widget = event.widget if event else root.focus_get()
+        if widget is None or not isinstance(widget, tk.Entry):
+            return None
+        try:
+            text = widget.clipboard_get()
+        except tk.TclError:
+            return "break"
+        text = text.strip().replace("\r", "").replace("\n", "")
+        try:
+            if widget.cget("state") == "readonly":
+                return "break"
+        except tk.TclError:
+            pass
+        widget.delete(0, tk.END)
+        widget.insert(0, text)
+        try:
+            if widget is ip_entry:
+                on_ip_change()
+            elif widget is enter:
+                update_maximum_from_db()
+        except Exception:
+            pass
+        return "break"
+
+    root.bind_class("Entry", "<Control-v>", _paste)
+    root.bind_class("Entry", "<Control-V>", _paste)
+    root.bind_class("Entry", "<<Paste>>", _paste)
+
+
 # Основная функция
 def connect(icon_png, icon_ico, db_path):
 
@@ -317,7 +350,6 @@ def connect(icon_png, icon_ico, db_path):
     ip_entry = tk.Entry(content_frame, **ENTRY_STYLE, width=25)
     ip_entry.pack(pady=5)
     ip_entry.bind("<KeyRelease>", on_ip_change)
-    ip_entry.bind("<<Paste>>", lambda e: okno.after(100, on_ip_change))
 
     vvod = tk.Label(content_frame, text="🔑 ВВЕДИТЕ КОД КОМНАТЫ (CAPS)", **LABEL_STYLE)
     vvod.pack(pady=(40, 10))
@@ -369,7 +401,6 @@ def connect(icon_png, icon_ico, db_path):
 
     slider1.bind("<ButtonRelease>", update_label1)
     enter.bind("<KeyRelease>", update_maximum_from_db)
-    enter.bind("<<Paste>>", lambda e: content_frame.after(100, update_maximum_from_db))
 
     info_text = tk.Label(
         content_frame,
@@ -381,6 +412,9 @@ def connect(icon_png, icon_ico, db_path):
         justify="center",
     )
     info_text.pack(pady=(30, 20))
+
+    # Включаем глобальную вставку Ctrl+V для всех Entry
+    enable_global_paste(okno)
 
     # Принудительная установка слайдера на 1 и обновление лейбла (покажет 0, т.к. player=0)
     slider1.set(1)
